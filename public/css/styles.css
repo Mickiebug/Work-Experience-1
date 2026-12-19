@@ -33,6 +33,16 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 body {
   margin: 0;
   font-family:
@@ -159,8 +169,7 @@ img {
   align-items: center;
   justify-content: space-between;
   gap: 12px 32px;
-  padding-top: 18px;
-  padding-bottom: 18px;
+  min-height: 82px;
 }
 
 .logo {
@@ -209,7 +218,7 @@ img {
 
 .site-header--home {
   background: var(--ink);
-  border-bottom: 0;
+  border-bottom-color: rgba(255, 255, 255, 0.12);
 }
 
 .site-header--home .logo,
@@ -723,6 +732,14 @@ img {
 .contact-aside p {
   color: var(--ink-soft);
   margin: 0;
+}
+
+.form-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 
 /* Footer */
