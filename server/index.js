@@ -9,14 +9,26 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['html'] }));
 
-app.post('/contact', (req, res) => {
-  const submittedAt = Number(req.body['form-loaded-at']);
+app.post('/contact', async (req, res) => {
+  const honeypotFilled =
+    typeof req.body.company_website === 'string' &&
+    req.body.company_website.trim() !== '';
+
+  if (honeypotFilled) {
+    return res.json({ ok: true });
+  }
+
+   const loadedAtValue = req.body['form-loaded-at'];
+  const loadedAt = Number(loadedAtValue);
   const waitedLongEnough =
-    Number.isFinite(submittedAt) &&
-    Date.now() - submittedAt >= 3000;
+    loadedAtValue !== undefined &&
+    loadedAtValue !== null &&
+    String(loadedAtValue).trim() !== '' &&
+    Number.isFinite(loadedAt) &&
+    Date.now() - loadedAt >= 3000;
 
   if (!waitedLongEnough) {
-    return res.json({ ok: true }); // Skip sending the email
+    return res.json({ ok: true });
   }
 
   const name = (req.body.name || '').trim();
@@ -26,11 +38,7 @@ app.post('/contact', (req, res) => {
   if (!name || !email || !message) {
     return res.status(400).json({ ok: false, error: 'Please fill in your name, email and message.' });
   }
-  if (req.body.company_website) {
-    return res.send({ ok: true });
-  }
-
-  sendToSupport({ name, email, message });
+  await sendToSupport({ name, email, message });
   res.json({ ok: true });
 });
 
